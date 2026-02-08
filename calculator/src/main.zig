@@ -1,5 +1,15 @@
 const std = @import("std");
 
+pub fn factorial(n: f64) f64 {
+    var result: f64 = 1;
+    var i: f64 = 1;
+
+    while (i <= n) : (i += 1)
+        result *= i;
+
+    return result;
+}
+
 pub fn main() !void {
     var in_buf: [256]u8 = undefined;
     var stdin_wrap = std.fs.File.stdin().reader(&in_buf);
@@ -54,7 +64,7 @@ pub fn main() !void {
     };
 
     if (op_str.len != 1) {
-        try stdout.print("Operator must be one character (+ - * /)\n", .{});
+        try stdout.print("Operator must be one character (+ - * /,%,^,s)\n", .{});
         return error.InvalidInput;
     }
     const op = op_str[0];
@@ -85,6 +95,16 @@ pub fn main() !void {
             try stdout.print("Division by zero!\n", .{});
             return error.DivisionByZero;
         },
+        '%' => if (b != 0) @mod(a, b) else {
+            try stdout.print("Division by zero!\n", .{});
+            return error.DivisionByZero;
+        },
+        '^' => std.math.pow(f64, a, b),
+        's' => if (a >= 0) std.math.sqrt(a) else {
+            try stdout.print("Cannot take square root of a negative number!\n", .{});
+            return error.InvalidInput;
+        },
+        'f' => factorial(a),
         else => {
             try stdout.print("Unknown operator '{c}'\n", .{op});
             return error.InvalidOperator;
